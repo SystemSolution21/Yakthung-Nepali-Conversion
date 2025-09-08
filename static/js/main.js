@@ -1,0 +1,120 @@
+// static/js/main.js
+// This is the main entry point for the application's JavaScript.
+// It handles DOM manipulation and event listening.
+
+import { yakthungToNepali } from "./modules/transliterate.js";
+
+// Wait for the DOM to be fully loaded before running the script
+document.addEventListener("DOMContentLoaded", () => {
+  // Select DOM elements
+  const form = document.getElementById("transliterate-form");
+  const yakthungInput = document.getElementById("yakthung-text");
+  const nepaliOutput = document.getElementById("nepali-output");
+  const playBtn = document.getElementById("play-audio-btn");
+  const resetBtn = document.getElementById("reset-btn");
+  const copyBtn = document.getElementById("copy-btn");
+  let currentAudio = null; // To hold the current audio object for playback control
+  let isPlaybackCancelled = false; // Flag to interrupt audio sequence
+
+  // Handle form submission for transliteration
+  form.addEventListener("submit", (event) => {
+    event.preventDefault(); // Prevent the form from submitting to a server
+    const yakthungText = yakthungInput.value.trim();
+
+    if (yakthungText) {
+      const nepaliText = yakthungToNepali(yakthungText);
+      nepaliOutput.textContent = nepaliText;
+      playBtn.style.display = "inline-block"; // Show the play button
+      copyBtn.style.display = "inline-block"; // Show the copy button
+    }
+  });
+
+  // Handle the "Play Audio" button click
+  playBtn.addEventListener("click", async () => {
+    const textToSpeak = nepaliOutput.textContent;
+    if (!textToSpeak) return;
+
+    // Stop any previously playing audio
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.src = ""; // Detach the audio source
+    }
+
+    // Reset the cancellation flag for a new playback request
+    isPlaybackCancelled = false;
+    playBtn.disabled = true;
+    playBtn.textContent = "Fetching Audio...";
+
+    try {
+      // 1. Send the text to our Flask backend API
+      const response = await fetch("/api/tts", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ text: textToSpeak }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Server responded with status: ${response.status}`);
+      }
+
+      // 2. Get the audio data as a Blob
+      const audioBlob = await response.blob();
+
+      // If user clicked "Reset" while fetching, abort.
+      if (isPlaybackCancelled) {
+        playBtn.disabled = false;
+        playBtn.textContent = "Play Audio";
+        return;
+      }
+
+      // 3. Create a temporary URL for the Blob and play it
+      const audioUrl = URL.createObjectURL(audioBlob);
+      currentAudio = new Audio(audioUrl);
+      playBtn.textContent = "Playing...";
+      currentAudio.play();
+
+      // 4. Clean up and reset button when playback finishes
+      currentAudio.onended = () => {
+        playBtn.disabled = false;
+        playBtn.textContent = "Play Audio";
+        URL.revokeObjectURL(audioUrl); // Free up memory
+      };
+    } catch (error) {
+      console.error("Error fetching audio from backend:", error);
+      alert(
+        "Could not fetch audio. Please ensure the backend server is running."
+      );
+      playBtn.disabled = false;
+      playBtn.textContent = "Play Audio";
+    }
+  });
+
+  // Handle the "Copy" button click
+  copyBtn.addEventListener("click", () => {
+    const textToCopy = nepaliOutput.textContent;
+    navigator.clipboard.writeText(textToCopy).then(() => {
+      const originalText = copyBtn.textContent;
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => (copyBtn.textContent = originalText), 2000);
+    });
+  });
+
+  // Handle the "Reset" button click
+  resetBtn.addEventListener("click", () => {
+    // Set the flag to true to stop any ongoing playback sequence
+    isPlaybackCancelled = true;
+
+    form.reset(); // A simpler way to reset the form
+    nepaliOutput.textContent = "";
+    playBtn.style.display = "none";
+    copyBtn.style.display = "none";
+    if (currentAudio) {
+      currentAudio.pause(); // Stop any audio that is currently playing
+    }
+    // Ensure the play button is re-enabled and text is reset
+    playBtn.disabled = false;
+    playBtn.textContent = "Play Audio";
+  });
+});

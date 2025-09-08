@@ -1,0 +1,62 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html>
+
+    <head>
+        <meta charset="utf-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="description" content="" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>
+            Yakthung-Nepali-Text-Converter
+        </title>
+        <link rel="icon" type="image/x-icon" href="static/images/favicon.ico">
+        <link rel="stylesheet" href="static/css/style.css">
+    </head>
+
+    <body>
+
+        <header class="header">
+            <img class="silam-sakma" src="static/images/silam_sakma.png" alt="silam_sakma" />
+            <h2 class="header-text text-gradient">
+                ᤀᤠᤏᤡ, ᤕᤠᤰᤌᤢᤱ ᤐᤠᤴ ᤛᤠᤰᤌᤡᤶᤜᤠ, ᤛᤧᤐ᤻ᤔᤠᤖ ᤋᤣ᤺ᤔᤠ ᤐᤥᤅ᤻ᤗᤥ, ᤀᤠᤍᤠᤱᤒᤠ ᤀᤠᤍᤠᤱᤔᤠᤛᤣ ᤛᤣᤘᤠᤖᤥ ॥
+            </h2>
+        </header>
+
+        <main>
+            <section class="yakthung-form">
+                <h3>
+                    Convert Yakthung text into the Nepali text.
+                </h3>
+                <hr>
+                <form id="transliterate-form">
+                    <div class="form-group">
+                        <label for="yakthung-text">
+                            1. Copy&Paste or Input Yakthung Text into the box.<br>
+                            2. Can input Maximum two hundred characters.<br>
+                            3. Press the "Convert in Nepali" button.<br>
+                            4. Copy&Paste to use converted Nepali text.<br>
+                            5. Press the "Play Audio" button to listen.<br>
+                        </label>
+                        <textarea id="yakthung-text" name="yakthung-text" maxlength="200" required></textarea>
+                    </div>
+                    <button type="submit" class="btn">Convert in Nepali</button>
+                    <button type="button" id="reset-btn" class="btn">Reset</button>
+                </form>
+                <br>
+                <div class="results">
+                    <h3 id="nepali-output"></h3>
+                    <button id="play-audio-btn" class="btn" style="display: none;">Play Audio</button>
+                    <button id="copy-btn" class="btn" style="display: none;">Copy Text</button>
+                </div>
+                <script type="module" src="static/js/main.js"></script>
+            </section>
+        </main>
+        <footer>
+            <p>
+                &copy; 2025 Yakthung Nepali Text Converter. All rights reserved.
+            </p>
+        </footer>
+    </body>
+
+</html>
