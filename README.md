@@ -40,7 +40,7 @@ Follow these steps to run the application on your local machine.
 ### Prerequisites
 
 - Python 3.6+
-- `pip` (Python package installer)
+- `uv` (Python package installer)
 
 ### Steps
 
@@ -55,8 +55,8 @@ Follow these steps to run the application on your local machine.
 
     ```sh
     # For Windows
-    python -m venv venv
-    .\venv\Scripts\activate
+    uv venv
+    .venv\Scripts\activate
 
     # For macOS/Linux
     python3 -m venv venv
@@ -66,7 +66,7 @@ Follow these steps to run the application on your local machine.
 3. **Install the required Python packages:**
 
     ```sh
-    pip install -r requirements.txt
+    uv pip install -r requirements.txt
     ```
 
 4. **Run the Flask application:**
