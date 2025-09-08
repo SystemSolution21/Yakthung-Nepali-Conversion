@@ -13,19 +13,47 @@ document.addEventListener("DOMContentLoaded", () => {
   const playBtn = document.getElementById("play-audio-btn");
   const resetBtn = document.getElementById("reset-btn");
   const copyBtn = document.getElementById("copy-btn");
+  const downloadBtn = document.getElementById("download-audio-btn");
+  const playBtnText = playBtn.querySelector(".btn-text");
   let currentAudio = null; // To hold the current audio object for playback control
+  let currentAudioUrl = null; // To hold the blob URL for playback and download
   let isPlaybackCancelled = false; // Flag to interrupt audio sequence
+
+  // Helper function to manage the play button's state
+  const setPlayButtonState = (state) => {
+    playBtn.classList.remove("loading");
+    playBtn.disabled = false;
+
+    if (state === "loading") {
+      playBtn.classList.add("loading");
+      playBtn.disabled = true;
+      playBtnText.textContent = "Fetching...";
+    } else if (state === "playing") {
+      playBtn.disabled = true;
+      playBtnText.textContent = "Playing...";
+    } else {
+      // idle state
+      playBtnText.textContent = "Play Audio";
+    }
+  };
 
   // Handle form submission for transliteration
   form.addEventListener("submit", (event) => {
     event.preventDefault(); // Prevent the form from submitting to a server
-    const yakthungText = yakthungInput.value.trim();
 
-    if (yakthungText) {
-      const nepaliText = yakthungToNepali(yakthungText);
+    // Normalize whitespace: trim ends and collapse multiple spaces into one.
+    const normalizedText = yakthungInput.value.trim().replace(/\s+/g, " ");
+
+    if (normalizedText) {
+      const nepaliText = yakthungToNepali(normalizedText);
       nepaliOutput.textContent = nepaliText;
       playBtn.style.display = "inline-block"; // Show the play button
       copyBtn.style.display = "inline-block"; // Show the copy button
+      downloadBtn.style.display = "inline-block"; // Show the download button (initially disabled)
+    } else {
+      // If the input was only whitespace, clear the textarea and return focus to it.
+      yakthungInput.value = "";
+      yakthungInput.focus();
     }
   });
 
@@ -42,8 +70,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Reset the cancellation flag for a new playback request
     isPlaybackCancelled = false;
-    playBtn.disabled = true;
-    playBtn.textContent = "Fetching Audio...";
+    setPlayButtonState("loading");
 
     try {
       // 1. Send the text to our Flask backend API
@@ -64,30 +91,36 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // If user clicked "Reset" while fetching, abort.
       if (isPlaybackCancelled) {
-        playBtn.disabled = false;
-        playBtn.textContent = "Play Audio";
+        setPlayButtonState("idle");
         return;
       }
 
+      // Clean up previous Blob URL if it exists
+      if (currentAudioUrl) {
+        URL.revokeObjectURL(currentAudioUrl);
+      }
+
       // 3. Create a temporary URL for the Blob and play it
-      const audioUrl = URL.createObjectURL(audioBlob);
-      currentAudio = new Audio(audioUrl);
-      playBtn.textContent = "Playing...";
+      currentAudioUrl = URL.createObjectURL(audioBlob);
+      currentAudio = new Audio(currentAudioUrl);
+      setPlayButtonState("playing");
+
+      // 4. Activate the download button with the new audio URL
+      downloadBtn.href = currentAudioUrl;
+      downloadBtn.classList.remove("disabled");
+
       currentAudio.play();
 
-      // 4. Clean up and reset button when playback finishes
+      // 5. Reset play button when playback finishes
       currentAudio.onended = () => {
-        playBtn.disabled = false;
-        playBtn.textContent = "Play Audio";
-        URL.revokeObjectURL(audioUrl); // Free up memory
+        setPlayButtonState("idle");
       };
     } catch (error) {
       console.error("Error fetching audio from backend:", error);
       alert(
         "Could not fetch audio. Please ensure the backend server is running."
       );
-      playBtn.disabled = false;
-      playBtn.textContent = "Play Audio";
+      setPlayButtonState("idle");
     }
   });
 
@@ -110,11 +143,22 @@ document.addEventListener("DOMContentLoaded", () => {
     nepaliOutput.textContent = "";
     playBtn.style.display = "none";
     copyBtn.style.display = "none";
+    downloadBtn.style.display = "none";
+
     if (currentAudio) {
       currentAudio.pause(); // Stop any audio that is currently playing
     }
+
+    // Clean up Blob URL from memory to prevent memory leaks
+    if (currentAudioUrl) {
+      URL.revokeObjectURL(currentAudioUrl);
+      currentAudioUrl = null;
+    }
+
     // Ensure the play button is re-enabled and text is reset
-    playBtn.disabled = false;
-    playBtn.textContent = "Play Audio";
+    setPlayButtonState("idle");
+    // Reset download button to its initial disabled state
+    downloadBtn.classList.add("disabled");
+    downloadBtn.href = "#";
   });
 });

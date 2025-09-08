@@ -4,9 +4,9 @@
 
     <head>
         <meta charset="utf-8" />
-        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
         <meta name="description" content="" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <title>
             Yakthung-Nepali-Text-Converter
         </title>
@@ -31,25 +31,31 @@
                 <hr>
                 <form id="transliterate-form">
                     <div class="form-group">
-                        <label for="yakthung-text">
-                            1. Copy&Paste or Input Yakthung Text into the box.<br>
-                            2. Can input Maximum two hundred characters.<br>
-                            3. Press the "Convert in Nepali" button.<br>
-                            4. Copy&Paste to use converted Nepali text.<br>
-                            5. Press the "Play Audio" button to listen.<br>
-                        </label>
-                        <textarea id="yakthung-text" name="yakthung-text" maxlength="200" required></textarea>
+                        <div class="instructions">
+                            <ol>
+                                <li>Copy/Paste or type Yakthung text into the box below.</li>
+                                <li>Press "Convert to Nepali Text" to see the result.</li>
+                                <li>Press "Play Audio" to listen to the Nepali text.</li>
+                                <li>Use the "Copy", "Download", or "Reset" buttons as needed.</li>
+                            </ol>
+                        </div>
+                        <label for="yakthung-text" class="sr-only">Yakthung Text Input</label>
+                        <textarea id="yakthung-text" name="yakthung-text" maxlength="200"
+                            placeholder="Enter Yakthung text here..." required></textarea>
                     </div>
-                    <button type="submit" class="btn">Convert in Nepali</button>
+                    <button type="submit" class="btn">Convert to Nepali Text</button>
                     <button type="button" id="reset-btn" class="btn">Reset</button>
                 </form>
                 <br>
                 <div class="results">
                     <h3 id="nepali-output"></h3>
-                    <button id="play-audio-btn" class="btn" style="display: none;">Play Audio</button>
+                    <button id="play-audio-btn" class="btn" style="display: none;">
+                        <span class="spinner"></span><span class="btn-text">Play Audio</span>
+                    </button>
                     <button id="copy-btn" class="btn" style="display: none;">Copy Text</button>
+                    <a id="download-audio-btn" class="btn disabled" style="display: none;" href="#"
+                        download="yakthung-nepali.mp3">Download Audio</a>
                 </div>
-                <script type="module" src="static/js/main.js"></script>
             </section>
         </main>
         <footer>
@@ -57,6 +63,18 @@
                 &copy; 2025 Yakthung Nepali Text Converter. All rights reserved.
             </p>
         </footer>
+
+        <!-- Application and third-party scripts -->
+        <script type="module" src="static/js/main.js"></script>
+
+        <script src='https://s.keyman.com/kmw/engine/18.0.240/keymanweb.js'></script>
+        <script src='https://s.keyman.com/kmw/engine/18.0.240/kmwuitoggle.js'></script>
+        <script>
+            (function () {
+                keyman.init({ attachType: 'auto' });
+                keyman.addKeyboards('sil_limbu_phonetic');
+            })();
+        </script>
     </body>
 
 </html>
