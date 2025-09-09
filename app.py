@@ -26,14 +26,22 @@ def text_to_speech() -> (
     """
     Receives text in a JSON payload and returns an MP3 audio file.
     """
+    # Use silent=True to return None on parsing errors instead of raising an exception.
+    # This allows for a single, clear validation check for the JSON payload.
+    data: Any = request.get_json(silent=True)
+    if not data:
+        return jsonify({"error": "Invalid or missing JSON payload"}), 400
+
+    text: Any = data.get("text")
+
+    # Ensure the 'text' field is present, not empty, and is a string.
+    if not text or not isinstance(text, str):
+        return (
+            jsonify({"error": "Field 'text' is missing, empty, or not a string"}),
+            400,
+        )
+
     try:
-        # Get the text from the POST request's JSON body
-        data: Any = request.get_json()
-        text: Any = data.get("text")
-
-        if not text:
-            return jsonify({"error": "No text provided"}), 400
-
         # Use an in-memory file-like object to avoid saving to disk
         mp3_fp = io.BytesIO()
 

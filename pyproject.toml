@@ -1,10 +1,19 @@
 [project]
 name = "yakthung-nepali-conversion"
 version = "0.1.0"
-description = "Add your description here"
+description = "A web application that converts Yakthung (Limbu) text into Nepali text and provides text-to-speech functionality for the converted Nepali script."
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "flask>=3.1.2",
     "gtts>=2.5.4",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4.2",
+]
+
+[tool.pytest.ini_options]
+pythonpath = "."
+testpaths = "tests"

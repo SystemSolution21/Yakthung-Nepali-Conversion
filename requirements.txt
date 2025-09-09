@@ -1,2 +1,4 @@
-flask
-gtts
+Flask
+gTTS
+gunicorn
+pytest

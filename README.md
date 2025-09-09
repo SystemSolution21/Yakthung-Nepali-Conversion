@@ -36,7 +36,7 @@ Follow these steps to run the application on your local machine.
 
 ### Prerequisites
 
-- Python 3.6+
+- Python 3.13
 - `uv` (Python package installer)
 
 ### Steps
@@ -72,6 +72,65 @@ Follow these steps to run the application on your local machine.
 
 5. **Open the application in your browser:**
     Navigate to <http://127.0.0.1:5000>.
+
+---
+
+## Docker Setup
+
+Alternatively, you can run the application using Docker for a consistent and isolated environment. This is the recommended approach for deployment.
+
+### Docker Prerequisites
+
+- [Docker](https://docs.docker.com/get-docker/)
+- [Docker Compose](https://docs.docker.com/compose/install/) (optional, but recommended for development)
+
+### Option 1: Using Docker Compose (Recommended for Development)
+
+The `docker-compose.yml` file simplifies running the application and is configured for live-reloading, where code changes are reflected instantly inside the container.
+
+1. **Build and run the container:**
+
+    ```sh
+    docker-compose up --build
+    ```
+
+2. **Access the application:** Navigate to <http://127.0.0.1:5000>.
+
+### Option 2: Using Docker Only (For Production)
+
+You can build a production-ready image directly. The multi-stage `Dockerfile` ensures the final image is small, secure, and contains only the necessary runtime files.
+
+1. **Build the Docker image:**
+
+    ```sh
+    docker build -t yakthung-nepali-conversion .
+    ```
+
+2. **Run the container:**
+
+    ```sh
+    docker run -p 5000:5000 yakthung-nepali-conversion
+    ```
+
+---
+
+## Testing
+
+This project uses `pytest` for testing. To run the tests, first ensure you have installed the development dependencies.
+
+1. **Install test dependencies:**
+
+   This command installs the project in editable mode (`-e`) along with the `dev` dependencies defined in `pyproject.toml`.
+
+   ```sh
+   uv pip install -e .[dev]
+   ```
+
+2. **Run the tests:**
+
+   ```sh
+   pytest
+   ```
 
 ---
 
