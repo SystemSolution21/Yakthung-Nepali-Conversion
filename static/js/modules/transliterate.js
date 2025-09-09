@@ -1,3 +1,4 @@
+// transliterate.js
 // Convert yakthung text to nepali text
 
 const kubung_suk = {
@@ -101,6 +102,7 @@ const khanin = {
   "᥏": "फाङ्",
 };
 
+// Main function to convert yakthung text to nepali text
 export function yakthungToNepali(yakthungWord) {
   const nepaliParts = [];
   const lenWord = yakthungWord.length;

@@ -9,7 +9,7 @@
 
 /* Main body style */
 body {
-    background-color: rgba(251, 0, 255, 0.976);
+    background-color: rgba(242, 99, 244, 0.976);
     font-family: Arial, Helvetica, sans-serif;
     line-height: 1.6;
     min-height: 100vh;
@@ -19,7 +19,7 @@ body {
 
 /* Header layout */
 .header {
-    background-color: lightgray;
+    background-color: wheat;
     max-width: 600px;
     margin: 0 auto;
     display: flex;
@@ -35,8 +35,9 @@ body {
 }
 
 .header-text {
-    padding-top: 1px;
+    /* padding-top: 1px; */
     padding-left: 10px;
+    margin: 0;
 }
 
 .text-gradient {
@@ -58,6 +59,14 @@ body {
 
 .yakthung-form h3 {
     text-align: center;
+}
+
+.yakthung-form-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    margin: 0;
 }
 
 label {
@@ -175,7 +184,7 @@ textarea {
 }
 
 /* Footer layout */
-footer {
+footer p {
     background-color: gray;
     color: white;
     text-align: center;

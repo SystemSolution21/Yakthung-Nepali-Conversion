@@ -1,6 +1,13 @@
+# app.py
+"""
+A simple Flask app to convert text to speech using Google Text-to-Speech (gTTS).
+"""
+
+# Standard library imports
 import io
 from typing import Any, Literal
 
+# Third-party library imports
 from flask import Flask, Response, jsonify, render_template, request, send_file
 from gtts import gTTS
 
