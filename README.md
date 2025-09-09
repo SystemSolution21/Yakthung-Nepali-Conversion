@@ -2,9 +2,6 @@
 
 A web application that transliterates Yakthung (Limbu) text into Nepali text and provides text-to-speech functionality for the converted Nepali script.
 
-![Application Screenshot](static/images/screenshot.png)
-*(Note: You can replace `screenshot.png` with an actual screenshot of your application.)*
-
 ---
 
 ## Features
@@ -47,7 +44,7 @@ Follow these steps to run the application on your local machine.
 1. **Clone the repository:**
 
     ```sh
-    git clone https://github.com/your-username/Yakthung-Nepali-Conversion.git
+    git clone https://github.com/SystemSolution21/Yakthung-Nepali-Conversion.git
     cd Yakthung-Nepali-Conversion
     ```
 
