@@ -8,9 +8,8 @@ WORKDIR /app
 # Install build dependencies
 COPY requirements.txt .
 
-# First, install uv itself. Then, use uv to install the project dependencies.
-RUN pip install uv
-RUN uv pip install --system --no-cache -r requirements.txt
+# Install uv and then use it to install project dependencies in a single layer
+RUN pip install uv && uv pip install --system --no-cache -r requirements.txt
 
 # Copy the entire application source code
 COPY . .
@@ -42,4 +41,4 @@ USER appuser
 EXPOSE 5000
 
 # Run the application using Gunicorn
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "app:app"]
+CMD ["python", "-m", "gunicorn", "--bind", "0.0.0.0:5000", "app:app"]
