@@ -9,7 +9,7 @@
 
 /* Main body style */
 body {
-    background-color: lightblue;
+    background-color: rgba(251, 0, 255, 0.976);
     font-family: Arial, Helvetica, sans-serif;
     line-height: 1.6;
     min-height: 100vh;
@@ -69,7 +69,7 @@ label {
 .instructions {
     text-align: left;
     margin-bottom: 1rem;
-    font-size: 0.9rem;
+    font-size: 1rem;
 }
 
 textarea {
@@ -159,6 +159,21 @@ textarea {
     display: inline-block;
 }
 
+/* When the button is in a playing state */
+.btn.playing {
+    background-color: #28a745;
+    /* A standard green color */
+    color: white;
+    opacity: 1;
+    /* Ensure it's not faded out when disabled */
+}
+
+.btn.playing:hover {
+    background-color: #218838;
+    /* A darker green for hover */
+    cursor: not-allowed;
+}
+
 /* Footer layout */
 footer {
     background-color: gray;
@@ -180,4 +195,9 @@ footer {
     overflow: hidden;
     clip: rect(0, 0, 0, 0);
     border: 0;
+}
+
+/* Utility class to hide elements */
+.hidden {
+    display: none !important;
 }

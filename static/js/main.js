@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Helper function to manage the play button's state
   const setPlayButtonState = (state) => {
-    playBtn.classList.remove("loading");
+    playBtn.classList.remove("loading", "playing");
     playBtn.disabled = false;
 
     if (state === "loading") {
@@ -29,6 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
       playBtn.disabled = true;
       playBtnText.textContent = "Fetching...";
     } else if (state === "playing") {
+      playBtn.classList.add("playing");
       playBtn.disabled = true;
       playBtnText.textContent = "Playing...";
     } else {
@@ -47,9 +48,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (normalizedText) {
       const nepaliText = yakthungToNepali(normalizedText);
       nepaliOutput.textContent = nepaliText;
-      playBtn.style.display = "inline-block"; // Show the play button
-      copyBtn.style.display = "inline-block"; // Show the copy button
-      downloadBtn.style.display = "inline-block"; // Show the download button (initially disabled)
+      playBtn.classList.remove("hidden"); // Show the play button
+      copyBtn.classList.remove("hidden"); // Show the copy button
+      downloadBtn.classList.remove("hidden"); // Show the download button
     } else {
       // If the input was only whitespace, clear the textarea and return focus to it.
       yakthungInput.value = "";
@@ -141,9 +142,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     form.reset(); // A simpler way to reset the form
     nepaliOutput.textContent = "";
-    playBtn.style.display = "none";
-    copyBtn.style.display = "none";
-    downloadBtn.style.display = "none";
+    playBtn.classList.add("hidden");
+    copyBtn.classList.add("hidden");
+    downloadBtn.classList.add("hidden");
 
     if (currentAudio) {
       currentAudio.pause(); // Stop any audio that is currently playing

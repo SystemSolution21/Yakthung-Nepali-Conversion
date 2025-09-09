@@ -57,10 +57,6 @@ Follow these steps to run the application on your local machine.
     # For Windows
     uv venv
     .venv\Scripts\activate
-
-    # For macOS/Linux
-    python3 -m venv venv
-    source venv/bin/activate
     ```
 
 3. **Install the required Python packages:**

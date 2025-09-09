@@ -1,0 +1,53 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html>
+
+    <head>
+        <meta charset="utf-8" />
+        <meta name="description" content="" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <!-- Allow KeymanWeb to be saved to the iPhone home screen -->
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="android-mobile-web-app-capable" content="yes" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <title>
+            {% block title %}Yakthung Nepali Text Converter{% endblock %}
+        </title>
+        <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    </head>
+
+    <body>
+        <header class="header">
+            <img class="silam-sakma" src="{{ url_for('static', filename='images/silam_sakma.png') }}"
+                alt="silam_sakma" />
+            <h2 class="header-text text-gradient">
+                ᤀᤠᤏᤡ, ᤕᤠᤰᤌᤢᤱ ᤐᤠᤴ ᤛᤠᤰᤌᤡᤶᤜᤠ, ᤛᤧᤐ᤻ᤔᤠᤖ ᤋᤣ᤺ᤔᤠ ᤐᤥᤅ᤻ᤗᤥ, ᤀᤠᤍᤠᤱᤒᤠ ᤀᤠᤍᤠᤱᤔᤠᤛᤣ ᤛᤣᤘᤠᤖᤥ ॥
+            </h2>
+        </header>
+
+        <main>
+            {% block content %}
+            {% endblock %}
+        </main>
+
+        <footer>
+            <p>
+                &copy; 2025 Yakthung Nepali Text Converter. All rights reserved.
+            </p>
+        </footer>
+
+        <!-- Application and third-party scripts -->
+        <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+        <script src='https://s.keyman.com/kmw/engine/18.0.240/keymanweb.js'></script>
+        <script src='https://s.keyman.com/kmw/engine/18.0.240/kmwuitoggle.js'></script>
+        <script>
+            (function () {
+                keyman.init({ attachType: 'auto' });
+                keyman.addKeyboards('sil_limbu_phonetic');
+            })();
+        </script>
+    </body>
+
+</html>

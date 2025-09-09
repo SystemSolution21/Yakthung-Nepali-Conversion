@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Yakthung to Nepali Conversion{% endblock %}
+{% block content %}
+<section class="yakthung-form">
+    <h3>Convert Yakthung text into the Nepali text.</h3>
+    <hr>
+    <form id="transliterate-form">
+        <div class="form-group">
+            <div class="instructions">
+                <ol>
+                    <li>Copy/Paste or type Yakthung text into the box below.</li>
+                    <li>Press "Convert to Nepali Text" to see the result.</li>
+                    <li>Press "Play Audio" to listen to the Nepali text.</li>
+                    <li>Use the "Copy", "Download", or "Reset" buttons as needed.</li>
+                </ol>
+            </div>
+            <label for="yakthung-text" class="sr-only">Yakthung Text Input</label>
+            <textarea id="yakthung-text" name="yakthung-text" maxlength="200" placeholder="Enter Yakthung text here..."
+                required></textarea>
+        </div>
+        <button type="submit" class="btn">Convert to Nepali Text</button>
+        <button type="button" id="reset-btn" class="btn">Reset</button>
+    </form>
+    <br>
+    <div class="results">
+        <h3 id="nepali-output"></h3>
+        <button id="play-audio-btn" class="btn hidden">
+            <span class="spinner"></span><span class="btn-text">Play Audio</span>
+        </button>
+        <button id="copy-btn" class="btn hidden">Copy Text</button>
+        <a id="download-audio-btn" class="btn disabled hidden" href="#" download="yakthung-nepali.mp3">Download
+            Audio</a>
+    </div>
+</section>
+{% endblock %}
