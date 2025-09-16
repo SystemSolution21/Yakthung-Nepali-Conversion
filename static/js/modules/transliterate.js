@@ -129,8 +129,8 @@ const sing = {
 function processKhaninSequence(sequence) {
   const len = sequence.length;
 
-  // If the sequence is just zeros, it represents nothing.
-  if (sequence.split("").every((c) => c === "᥆")) {
+  // If the sequence is multiple zeros (e.g., 00, 000), it represents nothing.
+  if (len > 1 && sequence.split("").every((c) => c === "᥆")) {
     return "";
   }
 
@@ -158,12 +158,7 @@ function processKhaninSequence(sequence) {
   // Find the largest applicable 'sing' unit for the number's length.
   const unitKey = "᥇" + "᥆".repeat(len - 1);
   if (unitKey in sing) {
-    const multiplierDigit = sequence[0];
-    // If the leading digit is zero, it contributes nothing to the word.
-    // We just process the rest of the number sequence.
-    if (multiplierDigit === "᥆") {
-      return processKhaninSequence(sequence.substring(1));
-    }
+    const multiplierDigit = sequence.substring(0, 1);
     const restOfSequence = sequence.substring(1);
 
     // Get the unit word (e.g., "henchhing" for thousand)
@@ -171,6 +166,11 @@ function processKhaninSequence(sequence) {
     // Recursively process the rest of the number
     const restOfWord = processKhaninSequence(restOfSequence);
 
+    // If the leading digit is zero, it contributes nothing to the word.
+    // We just process the rest of the number sequence.
+    if (multiplierDigit === "᥆") {
+      return restOfWord;
+    }
     // For numbers like 1000 (᥇᥆᥆᥆), 10000, etc., where the multiplier is '1'
     // and the rest is zeros, we should only use the unit word (e.g., "हेन्छिङ्").
     if (multiplierDigit === "᥇" && restOfWord === "") {
@@ -179,15 +179,14 @@ function processKhaninSequence(sequence) {
     // Get the multiplier word (e.g., "thik" for ᥇)
     const multiplierWord = khanin[multiplierDigit] || "";
 
-    return multiplierWord + unitWord + restOfWord;
+    // Add a space if the rest of the word is not empty
+    const separator = restOfWord ? " " : "";
+
+    return multiplierWord + unitWord + separator + restOfWord;
   }
 
-  // This handles numbers larger than the biggest unit in 'sing'.
-  const splitPoint = len - 2; // Process as (large number) + (last two digits)
-  return (
-    processKhaninSequence(sequence.substring(0, splitPoint)) +
-    processKhaninSequence(sequence.substring(splitPoint))
-  );
+  // Fallback for numbers larger than the biggest unit in 'sing'.
+  return ""; // Or handle as an error, as this case should ideally not be reached with comprehensive `sing` map.
 }
 
 // Main function to convert yakthung text to nepali text
@@ -197,11 +196,37 @@ export function yakthungToNepali(yakthungWord) {
   let i = 0;
 
   while (i < lenWord) {
+    // Helper for handling medial consonants to avoid code duplication.
+    // It has access to `i`, `nepaliParts`, and `yakthungWord` from the outer scope.
+    const handleMedialConsonant = (medialToken, tokenLength) => {
+      if (nepaliParts.length === 0) {
+        // Medial consonant at start of word is invalid. Skip it.
+        i += tokenLength;
+        return;
+      }
+      const prevYakthungChar = yakthungWord[i - 1];
+      // Check if the previous Yakthung character was a vowel sign.
+      if (prevYakthungChar in suk_nam) {
+        if (nepaliParts.length < 2) {
+          i += tokenLength;
+          return; // Not enough parts to rearrange.
+        }
+        // Reorder: [consonant, vowel] -> [consonant, halanta, medial, vowel]
+        const vowelPart = nepaliParts.pop();
+        const consonantPart = nepaliParts.pop();
+        nepaliParts.push(consonantPart, "्", ektum_suk[medialToken], vowelPart);
+      } else {
+        // The previous part was a consonant, so just add the medial form.
+        nepaliParts.push("्", ektum_suk[medialToken]);
+      }
+      i += tokenLength;
+    };
+
     const char = yakthungWord[i];
     const twoChar = i + 1 < lenWord ? yakthungWord.substring(i, i + 2) : null;
 
     // 1. Detect a sequence of number characters and process them together
-    if (char in khanin && char !== "᥆") {
+    if (char in khanin) {
       let j = i;
       while (j < lenWord && yakthungWord[j] in khanin) {
         j++;
@@ -217,50 +242,16 @@ export function yakthungToNepali(yakthungWord) {
       nepaliParts.push(kubung_suk[twoChar]);
       i += 2;
     } else if (twoChar && twoChar in ektum_suk) {
-      if (nepaliParts.length === 0) {
-        // Medial consonant at start of word, invalid.
-        i += 2;
-        continue;
-      }
-      const prevYakthungChar = yakthungWord[i - 1];
-      if (prevYakthungChar in suk_nam) {
-        if (nepaliParts.length < 2) {
-          i += 2;
-          continue;
-        }
-        const vowelPart = nepaliParts.pop();
-        const consonantPart = nepaliParts.pop();
-        nepaliParts.push(consonantPart, "्", ektum_suk[twoChar], vowelPart);
-      } else {
-        nepaliParts.push("्", ektum_suk[twoChar]);
-      }
-      i += 2;
+      handleMedialConsonant(twoChar, 2);
     }
     // 3. Check for consonants.
     else if (char in yakthung_dict) {
       nepaliParts.push(yakthung_dict[char]);
       i += 1;
     }
-    // 4. Check for single-character medial consonants
+    // 4. Check for single-character medial consonants.
     else if (char in ektum_suk) {
-      if (nepaliParts.length === 0) {
-        // Medial consonant at start of word, invalid.
-        i += 1;
-        continue;
-      }
-      const prevYakthungChar = yakthungWord[i - 1];
-      if (prevYakthungChar in suk_nam) {
-        if (nepaliParts.length < 2) {
-          i += 1;
-          continue;
-        }
-        const vowelPart = nepaliParts.pop();
-        const consonantPart = nepaliParts.pop();
-        nepaliParts.push(consonantPart, "्", ektum_suk[char], vowelPart);
-      } else {
-        nepaliParts.push("्", ektum_suk[char]);
-      }
-      i += 1;
+      handleMedialConsonant(char, 1);
     }
     // 5. Check for vowel diacritics.
     else if (char in suk_nam) {
