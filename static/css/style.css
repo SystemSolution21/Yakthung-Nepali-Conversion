@@ -138,18 +138,18 @@ textarea {
 }
 
 .btn.disabled {
-    pointer-events: none;
     /* Prevents clicks */
-    opacity: 0.6;
+    pointer-events: none;
     /* Makes it look faded */
-    cursor: not-allowed;
+    opacity: 0.6;
     /* Shows a "not-allowed" cursor on hover */
+    cursor: not-allowed;
 }
 
 /* Spinner animation */
 .spinner {
-    display: none;
     /* Hidden by default */
+    display: none;
     width: 16px;
     height: 16px;
     border: 2px solid rgba(255, 255, 255, 0.3);

@@ -91,7 +91,7 @@ The `docker-compose.yml` file simplifies running the application and is configur
 1. **Build and run the container:**
 
     ```sh
-    docker-compose up -d --build
+    docker compose up -d --build
     ```
 
 2. **Access the application:** Navigate to <http://127.0.0.1:5000>.
@@ -103,13 +103,13 @@ You can build a production-ready image directly. The multi-stage `Dockerfile` en
 1. **Build the Docker image:**
 
     ```sh
-    docker build -t yakthung-nepali-conversion .
+    docker build -t yakthung-nepali-conversion:1.0 .
     ```
 
 2. **Run the container:**
 
     ```sh
-    docker run -p 5000:5000 yakthung-nepali-conversion
+    docker run -p 5000:5000 yakthung-nepali-conversion:1.0
     ```
 
 ---

@@ -1,6 +1,6 @@
 # --- Build Stage ---
 # This stage installs dependencies and runs tests.
-FROM python:3.12-slim AS builder
+FROM python:3.13.7-alpine AS builder
 
 # Set the working directory in the container
 WORKDIR /app
@@ -20,14 +20,17 @@ RUN pytest
 
 # --- Production Stage ---
 # This stage creates the final, lightweight production image.
-FROM python:3.12-slim AS production
+FROM python:3.13.7-alpine AS production
 
 # Create a non-root user for security
-RUN useradd --create-home appuser
+RUN adduser -D -h /home/appuser appuser
 WORKDIR /home/appuser/app
 
 # Copy installed packages from the builder stage
-COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
+COPY --from=builder /usr/local/lib/python3.13/site-packages /usr/local/lib/python3.13/site-packages
+
+# Copy executables (like gunicorn) from the builder stage
+COPY --from=builder /usr/local/bin /usr/local/bin
 
 # Copy only the necessary application files from the builder stage
 COPY --from=builder /app/app.py .
@@ -41,4 +44,4 @@ USER appuser
 EXPOSE 5000
 
 # Run the application using Gunicorn
-CMD ["python", "-m", "gunicorn", "--bind", "0.0.0.0:5000", "app:app"]
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "app:app"]
