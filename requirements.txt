@@ -1,4 +1,4 @@
 Flask
 gTTS
 gunicorn
-pytest
+whitenoise

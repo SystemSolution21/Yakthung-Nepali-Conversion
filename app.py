@@ -1,65 +1,46 @@
 # app.py
 """
-A simple Flask app to convert text to speech using Google Text-to-Speech (gTTS).
+This module contains the Flask application for the Yakthung-Nepali-Conversion project.
 """
 
-# Standard library imports
+# Import standard libraries
 import io
 from typing import Any, Literal
 
-# Third-party library imports
+# Import third-party libraries
 from flask import Flask, Response, jsonify, render_template, request, send_file
 from gtts import gTTS
+from whitenoise import WhiteNoise
 
+# Initialize the Flask application
 app = Flask(import_name=__name__)
 
+# --- WhiteNoise Configuration ---
+# Wrap the Flask app with WhiteNoise middleware.
+# This will automatically serve files from the 'static/' directory.
+app.wsgi_app = WhiteNoise(application=app.wsgi_app, root="static/")
 
+
+# Route for the main page
 @app.route(rule="/")
 def index() -> str:
+    """Serves the main HTML page."""
     return render_template(template_name_or_list="index.html")
 
 
+# Route for the text-to-speech API
 @app.route(rule="/api/tts", methods=["POST"])
-def text_to_speech() -> (
-    tuple[Response, Literal[400]] | Response | tuple[Response, Literal[500]]
-):
-    """
-    Receives text in a JSON payload and returns an MP3 audio file.
-    """
-    # Use silent=True to return None on parsing errors instead of raising an exception.
-    # This allows for a single, clear validation check for the JSON payload.
-    data: Any = request.get_json(silent=True)
-    if not data:
-        return jsonify({"error": "Invalid or missing JSON payload"}), 400
-
+def text_to_speech() -> tuple[Response, Literal[400]] | Response:
+    """Generates audio from text using gTTS."""
+    data: Any = request.get_json()
     text: Any = data.get("text")
 
-    # Ensure the 'text' field is present, not empty, and is a string.
-    if not text or not isinstance(text, str):
-        return (
-            jsonify({"error": "Field 'text' is missing, empty, or not a string"}),
-            400,
-        )
+    if not text:
+        return jsonify({"error": "No text provided"}), 400
 
-    try:
-        # Use an in-memory file-like object to avoid saving to disk
-        mp3_fp = io.BytesIO()
+    mp3_fp = io.BytesIO()
+    tts: gTTS = gTTS(text=text, lang="ne")
+    tts.write_to_fp(fp=mp3_fp)
+    mp3_fp.seek(0)
 
-        # Create the gTTS object (lang='ne' for Nepali) and write to the in-memory file
-        tts: gTTS = gTTS(text=text, lang="ne")
-        tts.write_to_fp(fp=mp3_fp)
-
-        # Rewind the in-memory file to the beginning
-        mp3_fp.seek(0)
-
-        # Send the in-memory file back to the client
-        return send_file(
-            path_or_file=mp3_fp,
-            mimetype="audio/mpeg",
-            as_attachment=False,
-            download_name="yakthung-nepali.mp3",
-        )
-
-    except Exception as e:
-        app.logger.error(msg=f"Error in TTS generation: {e}", exc_info=True)
-        return jsonify({"error": "Failed to generate audio"}), 500
+    return send_file(path_or_file=mp3_fp, mimetype="audio/mpeg", as_attachment=False)
