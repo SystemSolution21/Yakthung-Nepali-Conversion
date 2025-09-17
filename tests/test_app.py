@@ -94,7 +94,7 @@ def test_tts_no_json_body(client):
     WHEN the '/api/tts' route is posted to with no JSON body
     THEN check for a 400 Bad Request response
     """
-    response = client.post("/api/tts")
+    response = client.post("/api/tts", data="", content_type="application/json")
     assert response.status_code == 400
     data = response.get_json()
     assert data["error"] == "Invalid or missing JSON payload"

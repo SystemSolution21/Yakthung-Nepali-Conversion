@@ -39,7 +39,7 @@ def index() -> str:
 def text_to_speech() -> Response | tuple[Response, int]:
     """Generates audio from text using gTTS."""
     # Ensure the request has a JSON body
-    data: dict[str, Any] | None = request.get_json()
+    data: dict[str, Any] | None = request.get_json(silent=True)
     if not data:
         app.logger.warning(msg="Request received without a JSON payload.")
         return jsonify({"error": "Invalid or missing JSON payload"}), 400
