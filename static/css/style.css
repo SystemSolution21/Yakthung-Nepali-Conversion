@@ -138,6 +138,7 @@ textarea {
     align-items: center;
     justify-content: center;
     border-radius: var(--border-radius-md);
+    margin: 0.25rem;
     transition: background-color 0.3s ease;
     cursor: pointer;
 }
