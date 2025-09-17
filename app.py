@@ -1,19 +1,25 @@
 # app.py
 """
-This module contains the Flask application for the Yakthung-Nepali-Conversion project.
+A simple Flask app to convert text to speech using Google Text-to-Speech (gTTS).
 """
 
 # Import standard libraries
 import io
-from typing import Any, Literal
+import logging
+from typing import Any
 
 # Import third-party libraries
 from flask import Flask, Response, jsonify, render_template, request, send_file
-from gtts import gTTS
+from gtts import gTTS, gTTSError
 from whitenoise import WhiteNoise
 
 # Initialize the Flask application
 app = Flask(import_name=__name__)
+
+# Configure logging to be compatible with production servers like Gunicorn
+gunicorn_logger: logging.Logger = logging.getLogger(name="gunicorn.error")
+app.logger.handlers = gunicorn_logger.handlers
+app.logger.setLevel(level=gunicorn_logger.level)
 
 # --- WhiteNoise Configuration ---
 # Wrap the Flask app with WhiteNoise middleware.
@@ -30,17 +36,40 @@ def index() -> str:
 
 # Route for the text-to-speech API
 @app.route(rule="/api/tts", methods=["POST"])
-def text_to_speech() -> tuple[Response, Literal[400]] | Response:
+def text_to_speech() -> Response | tuple[Response, int]:
     """Generates audio from text using gTTS."""
-    data: Any = request.get_json()
+    # Ensure the request has a JSON body
+    data: dict[str, Any] | None = request.get_json()
+    if not data:
+        app.logger.warning(msg="Request received without a JSON payload.")
+        return jsonify({"error": "Invalid or missing JSON payload"}), 400
+
+    # Validate the 'text' field
     text: Any = data.get("text")
+    if not isinstance(text, str) or not text.strip():
+        app.logger.warning(
+            msg="Request with missing, empty, or non-string 'text' field."
+        )
+        return (
+            jsonify({"error": "Field 'text' is missing, empty, or not a string"}),
+            400,
+        )
 
-    if not text:
-        return jsonify({"error": "No text provided"}), 400
+    try:
+        mp3_fp = io.BytesIO()
+        tts: gTTS = gTTS(text=text, lang="ne")
+        tts.write_to_fp(fp=mp3_fp)
+        mp3_fp.seek(0)
 
-    mp3_fp = io.BytesIO()
-    tts: gTTS = gTTS(text=text, lang="ne")
-    tts.write_to_fp(fp=mp3_fp)
-    mp3_fp.seek(0)
-
-    return send_file(path_or_file=mp3_fp, mimetype="audio/mpeg", as_attachment=False)
+        app.logger.info(msg="Successfully generated audio for text.")
+        return send_file(
+            path_or_file=mp3_fp, mimetype="audio/mpeg", as_attachment=False
+        )
+    except gTTSError:
+        app.logger.error(msg="gTTS failed to generate audio.", exc_info=True)
+        return jsonify({"error": "Failed to generate audio"}), 500
+    except Exception:
+        app.logger.error(
+            msg="An unexpected error occurred in text_to_speech.", exc_info=True
+        )
+        return jsonify({"error": "An internal server error occurred"}), 500
