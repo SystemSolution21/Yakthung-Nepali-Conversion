@@ -109,7 +109,7 @@ You can build a production-ready image directly. The multi-stage `Dockerfile` en
 2. **Run the container:**
 
     ```sh
-    docker run -p 5000:5000 yakthung-nepali-conversion:1.0
+    docker run -d --name yakthung-nepali-conversion -p 5000:5000 yakthung-nepali-conversion:1.0
     ```
 
 ---
