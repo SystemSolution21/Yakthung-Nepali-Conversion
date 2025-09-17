@@ -35,6 +35,7 @@ COPY --from=builder /usr/local/bin /usr/local/bin
 # Copy only the necessary application files from the builder stage
 COPY --from=builder /app/app.py .
 COPY --from=builder /app/templates ./templates
+COPY --from=builder /app/static ./static
 
 # Change ownership to the non-root user
 RUN chown -R appuser:appuser /home/appuser
