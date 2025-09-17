@@ -48,6 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (normalizedText) {
       const nepaliText = yakthungToNepali(normalizedText);
       nepaliOutput.textContent = nepaliText;
+      nepaliOutput.classList.remove("placeholder-text"); // Remove placeholder styling
       playBtn.classList.remove("hidden"); // Show the play button
       copyBtn.classList.remove("hidden"); // Show the copy button
       downloadBtn.classList.remove("hidden"); // Show the download button
@@ -141,7 +142,8 @@ document.addEventListener("DOMContentLoaded", () => {
     isPlaybackCancelled = true;
 
     form.reset(); // A simpler way to reset the form
-    nepaliOutput.textContent = "";
+    nepaliOutput.textContent = "Nepali Text will appear here...";
+    nepaliOutput.classList.add("placeholder-text"); // Restore placeholder styling
     playBtn.classList.add("hidden");
     copyBtn.classList.add("hidden");
     downloadBtn.classList.add("hidden");
