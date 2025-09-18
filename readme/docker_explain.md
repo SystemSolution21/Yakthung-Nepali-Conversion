@@ -35,3 +35,7 @@ When ready to deploy, switch to use the Dockerfile directly.
 - Optimization and Security: Multi-stage build is excellent. The final image is minimal because it only contains the Python runtime, the installed packages, and the application code (app.py and templates). It does not include tests, requirements.txt, uv, or any other development tools, making it smaller and more secure. Running as a non-root appuser further enhances security.
 
 This approach is a professional, robust, and clean workflow that correctly separates development concerns from production requirements.
+
+## Dockerfile
+
+Dockerfile_Render file is for deploy the app on production server Render cloud.
