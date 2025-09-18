@@ -5,11 +5,15 @@ FROM python:3.13.7-alpine AS builder
 # Set the working directory in the container
 WORKDIR /app
 
-# Install build dependencies
-COPY requirements.txt .
+# Install uv and system build dependencies that may be needed for some packages on Alpine
+RUN apk add --no-cache gcc musl-dev && pip install uv
 
-# Install uv and then use it to install project dependencies in a single layer
-RUN pip install uv && uv pip install --system --no-cache -r requirements.txt
+# Copy dependency files. Copying pyproject.toml allows installing dev dependencies.
+COPY pyproject.toml requirements.txt ./
+
+# Install dependencies system-wide. Also install dev dependencies to run tests.
+RUN uv pip install --system --no-cache -r requirements.txt && \
+    uv pip install --system --no-cache ".[dev]"
 
 # Copy the entire application source code
 COPY . .
@@ -32,17 +36,15 @@ COPY --from=builder /usr/local/lib/python3.13/site-packages /usr/local/lib/pytho
 # Copy executables (like gunicorn) from the builder stage
 COPY --from=builder /usr/local/bin /usr/local/bin
 
-# Copy only the necessary application files from the builder stage
-COPY --from=builder /app/app.py .
-COPY --from=builder /app/templates ./templates
-COPY --from=builder /app/static ./static
+# Copy only the necessary application files, assigning ownership to the new user
+COPY --from=builder --chown=appuser:appuser /app/app.py .
+COPY --from=builder --chown=appuser:appuser /app/templates ./templates
+COPY --from=builder --chown=appuser:appuser /app/static ./static
 
 # Change ownership to the non-root user
 RUN chown -R appuser:appuser /home/appuser
 USER appuser
 
-# Expose the port the app runs on
-EXPOSE 5000
-
-# Run the application using Gunicorn
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "app:app"]
+# Cloud Run provides a PORT environment variable that the container should listen on.
+# Gunicorn must bind to 0.0.0.0 to be accessible. Default to 8080 if PORT is not set.
+CMD ["gunicorn", "--workers", "3", "--bind", "0.0.0.0:${PORT:-8080}", "app:app"]
