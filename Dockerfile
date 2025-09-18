@@ -47,4 +47,4 @@ USER appuser
 
 # Cloud Run provides a PORT environment variable that the container should listen on.
 # Gunicorn must bind to 0.0.0.0 to be accessible. Default to 8080 if PORT is not set.
-CMD ["gunicorn", "--workers", "3", "--bind", "0.0.0.0:${PORT:-8080}", "app:app"]
+CMD ["sh", "-c", "gunicorn --workers 3 --bind 0.0.0.0:${PORT:-8080} app:app"]
