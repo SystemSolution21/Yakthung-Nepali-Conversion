@@ -3,6 +3,8 @@
 A simple Flask app to convert text to speech using Google Text-to-Speech (gTTS).
 """
 
+from __future__ import annotations
+
 # Import standard libraries
 import io
 import logging
@@ -21,10 +23,15 @@ gunicorn_logger: logging.Logger = logging.getLogger(name="gunicorn.error")
 app.logger.handlers = gunicorn_logger.handlers
 app.logger.setLevel(level=gunicorn_logger.level)
 
-# --- WhiteNoise Configuration ---
-# Wrap the Flask app with WhiteNoise middleware.
-# This will automatically serve files from the 'static/' directory.
-app.wsgi_app = WhiteNoise(application=app.wsgi_app, root="static/")
+# --- WhiteNoise Configuration for Serving Static Files ---
+# Use WhiteNoise to serve static files efficiently in production.
+# By default, Flask's static folder is named 'static'. We make the path
+# absolute to ensure WhiteNoise can find it reliably in any environment.
+static_folder_root = app.static_folder
+if static_folder_root:
+    app.wsgi_app = WhiteNoise(application=app.wsgi_app, root=static_folder_root)
+    # Add all files from the static folder
+    app.wsgi_app.add_files(root=static_folder_root)
 
 
 # Route for the main page
