@@ -1,6 +1,8 @@
 # Git
 .git
 .gitignore
+
+# Docker
 docker-compose.yml
 
 # Python
@@ -9,3 +11,6 @@ __pycache__/
 venv/
 .venv/
 .pytest_cache/
+
+# Development Reference
+readme/
