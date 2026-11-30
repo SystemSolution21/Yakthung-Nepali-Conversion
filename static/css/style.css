@@ -6,6 +6,7 @@
     --surface-color: rgb(252, 251, 251);
     --primary-text-color: #000;
     --secondary-text-color: white;
+    --optional-text-color: #3d3c3c;
     --border-color: #ddd;
     --border-radius-lg: 8px;
     --border-radius-md: 5px;
@@ -34,7 +35,7 @@ body {
 
 /* Header layout */
 .header {
-    background-color: var(--surface-color);
+    background: linear-gradient(to right, green, blue, red);
     max-width: 600px;
     margin: 0 auto;
     display: flex;
@@ -44,21 +45,26 @@ body {
     border-radius: var(--border-radius-lg);
 }
 
+/* Style for the logo image */
 .silam-sakma {
     max-width: 60px;
     max-height: 60px;
 }
 
+/* Style for the header text */
 .header-text {
+    color: var(--secondary-text-color);
     padding-left: 10px;
     margin: 0;
 }
 
+/* Gradient text effect 
 .text-gradient {
     background: linear-gradient(to right, green, blue, red);
     background-clip: text;
     color: transparent;
 }
+*/
 
 /* Yakthung form layout */
 .yakthung-form {
@@ -71,10 +77,13 @@ body {
     text-align: center;
 }
 
+/* Center the heading inside the form */
 .yakthung-form h3 {
+    color: var(--optional-text-color);
     text-align: center;
 }
 
+/* Center the header inside the form */
 .yakthung-form-header {
     display: flex;
     align-items: center;
@@ -83,18 +92,22 @@ body {
     margin: 0;
 }
 
+/* Style for the label elements */
 label {
     display: block;
     margin: 1rem;
     text-align: left;
 }
 
+/* Style for the instructions text */
 .instructions {
+    color: var(--optional-text-color);
     text-align: left;
     margin-bottom: 1rem;
     font-size: 1rem;
 }
 
+/* Style for the textarea element */
 textarea {
     width: 100%;
     padding: 0.5rem;
@@ -106,6 +119,7 @@ textarea {
     text-align: left;
 }
 
+/* Style for the output area */
 .results {
     margin-top: 0.5rem;
     padding: 0.5rem;
@@ -116,12 +130,14 @@ textarea {
     text-align: center;
 }
 
+/* Remove default padding, border, and margin from h3 elements */
 h3 {
     padding: 0;
     border: none;
     margin: 0;
 }
 
+/* Style for the Nepali output text */
 #nepali-output {
     font-family: 'Noto Sans Devanagari', sans-serif;
     text-align: left;
@@ -155,14 +171,17 @@ h3 {
     cursor: pointer;
 }
 
+/* Button hover effect */
 .btn:hover {
     background-color: var(--btn-hover-color);
 }
 
+/* Button active effect */
 .btn:active {
     background-color: #999;
 }
 
+/* Disabled button style */
 .btn.disabled {
     /* Prevents clicks */
     pointer-events: none;
@@ -185,6 +204,7 @@ h3 {
     margin-right: 8px;
 }
 
+/* Keyframes for the spinner rotation */
 @keyframes spin {
     to {
         transform: rotate(360deg);
@@ -205,6 +225,7 @@ h3 {
     /* Ensure it's not faded out when disabled */
 }
 
+/* When the button is in a playing state and hovered */
 .btn.playing:hover {
     background-color: #218838;
     /* A darker green for hover */
