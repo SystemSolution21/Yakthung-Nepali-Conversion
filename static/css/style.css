@@ -6,7 +6,6 @@
     --surface-color: rgb(252, 251, 251);
     --primary-text-color: #000;
     --secondary-text-color: white;
-    --optional-text-color: #3d3c3c;
     --border-color: #ddd;
     --border-radius-lg: 8px;
     --border-radius-md: 5px;
@@ -79,7 +78,6 @@ body {
 
 /* Center the heading inside the form */
 .yakthung-form h3 {
-    color: var(--optional-text-color);
     text-align: center;
 }
 
@@ -101,7 +99,6 @@ label {
 
 /* Style for the instructions text */
 .instructions {
-    color: var(--optional-text-color);
     text-align: left;
     margin-bottom: 1rem;
     font-size: 1rem;
